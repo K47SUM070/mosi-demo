@@ -162,7 +162,7 @@ cd MOSI-4.0-Linux-x64
 ./run-linux.sh --mode workspace --intro 2
 
 # O directamente el ejecutable
-./MOSI-DEMO --mode classic --intro 0
+./k47sum070 --mode classic --intro 0
 ```
 
 ### 5. PRIMER INICIO (Cinematic Boot)
@@ -323,7 +323,7 @@ python -m unittest discover -s tests -v
 ```bash
 pip install pyinstaller==6.10.0
 python -m PyInstaller --clean MOSI-DEMO.spec
-# Ejecutable en ./dist/MOSI-DEMO(.exe)
+# Ejecutable en ./dist/k47sum070(.exe)
 ```
 
 ---
@@ -370,3 +370,7 @@ Ver [LICENSE](LICENSE) y [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 EDICIÓN K47SUM070  
 *Tus modelos. Tu conocimiento. Tu inteligencia.*  
 **Cooperación sobre competición.**
+
+### Icono K47SUM070
+Windows: abrir `k47sum070.exe` desde el paquete extraído.
+Linux: ejecutar `./run-linux.sh`; opcionalmente `./install-shortcut.sh` desde el paquete extraído para añadir un acceso al menú del usuario. No requiere sudo.

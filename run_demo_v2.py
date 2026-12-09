@@ -8,7 +8,7 @@ from pathlib import Path
 from time import perf_counter
 
 from PyQt6.QtCore import QSettings, Qt, QTimer
-from PyQt6.QtGui import QAction, QKeySequence
+from PyQt6.QtGui import QAction, QKeySequence, QIcon
 from PyQt6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QScrollArea, QSizePolicy, QSplitter, QVBoxLayout, QWidget)
 
 from demo_data.engine import BANNER, Catalog, command
@@ -926,6 +926,8 @@ def main():
     if os.environ.get("QT_QPA_PLATFORM") == "offscreen":
         os.environ.setdefault("QT_QPA_PLATFORMTHEME", "basic")
     app = QApplication(sys.argv[:1])
+    app.setWindowIcon(QIcon(str(Path(__file__).resolve().parent / "ui3/assets/k47sum070.png")))
+    app.setDesktopFileName("k47sum070-public")
     app.setApplicationName(APP.data_slug)
     app.setApplicationVersion(VERSION)
     settings = QSettings(SETTINGS_ORG, SETTINGS_APP)

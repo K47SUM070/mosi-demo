@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 import tempfile
 
-HOME = Path(tempfile.mkdtemp(prefix="mosi-tests-"))
+HOME = Path(tempfile.mkdtemp(prefix="mosi-tests-")).resolve()
 os.environ.update(
     HOME=str(HOME),
     USERPROFILE=str(HOME),

@@ -65,7 +65,7 @@ jobs:
 
       - name: Smoke test executable
         run: |
-          $p = Start-Process -FilePath ./dist/MOSI-DEMO.exe -ArgumentList '--smoke-test','--intro','0' -PassThru
+          $p = Start-Process -FilePath ./dist/k47sum070.exe -ArgumentList '--smoke-test','--intro','0' -PassThru
           if (!$p.WaitForExit(120000)) { throw 'Smoke test timed out after 120 seconds' }
           if ($p.ExitCode -ne 0) { throw "Smoke test failed with exit code $($p.ExitCode)" }
           Write-Host "Smoke test passed successfully"
@@ -74,7 +74,7 @@ jobs:
         run: |
           $distDir = "dist/MOSI-4.0-Windows-x64"
           New-Item -ItemType Directory -Force -Path $distDir | Out-Null
-          Copy-Item -Path ./dist/MOSI-DEMO.exe -Destination $distDir/MOSI-DEMO.exe
+          Copy-Item -Path ./dist/k47sum070.exe -Destination $distDir/k47sum070.exe
           Copy-Item -Path ./MOSI-DEMO.cmd -Destination $distDir/MOSI-DEMO.cmd
           Copy-Item -Path ./MOSI-DEMO.ps1 -Destination $distDir/MOSI-DEMO.ps1
           Copy-Item -Path ./README.md -Destination $distDir/README.md
@@ -82,6 +82,7 @@ jobs:
           Copy-Item -Path ./COMANDOS.md -Destination $distDir/COMANDOS.md
           Copy-Item -Path ./SECURITY.md -Destination $distDir/SECURITY.md
           Copy-Item -Path ./PRIVACY.md -Destination $distDir/PRIVACY.md
+          Copy-Item -Path ./COPYRIGHT -Destination $distDir/COPYRIGHT
           Copy-Item -Path ./LICENSE -Destination $distDir/LICENSE
           Copy-Item -Path ./THIRD_PARTY_NOTICES.md -Destination $distDir/THIRD_PARTY_NOTICES.md
           Copy-Item -Path ./docs -Destination $distDir/docs -Recurse
@@ -157,21 +158,25 @@ jobs:
       - name: Smoke test executable
         run: |
           export QT_QPA_PLATFORM=offscreen
-          timeout 120 ./dist/MOSI-DEMO --smoke-test --intro 0
+          timeout 120 ./dist/k47sum070 --smoke-test --intro 0
           echo "Smoke test passed successfully"
 
       - name: Create Linux distribution package
         run: |
           DIST_DIR="dist/MOSI-4.0-Linux-x64"
           mkdir -p "$DIST_DIR"
-          cp ./dist/MOSI-DEMO "$DIST_DIR/MOSI-DEMO"
+          cp ./dist/k47sum070 "$DIST_DIR/k47sum070"
           cp ./run-linux.sh "$DIST_DIR/run-linux.sh"
-          chmod +x "$DIST_DIR/MOSI-DEMO" "$DIST_DIR/run-linux.sh"
+          cp ./ui3/assets/k47sum070.png "$DIST_DIR/k47sum070.png"
+          cp ./install-shortcut.sh "$DIST_DIR/install-shortcut.sh"
+          chmod +x "$DIST_DIR/install-shortcut.sh"
+          chmod +x "$DIST_DIR/k47sum070" "$DIST_DIR/run-linux.sh"
           cp ./README.md "$DIST_DIR/README.md"
           cp ./LEEME.md "$DIST_DIR/LEEME.md"
           cp ./COMANDOS.md "$DIST_DIR/COMANDOS.md"
           cp ./SECURITY.md "$DIST_DIR/SECURITY.md"
           cp ./PRIVACY.md "$DIST_DIR/PRIVACY.md"
+          cp ./COPYRIGHT "$DIST_DIR/COPYRIGHT"
           cp ./LICENSE "$DIST_DIR/LICENSE"
           cp ./THIRD_PARTY_NOTICES.md "$DIST_DIR/THIRD_PARTY_NOTICES.md"
           cp -r ./docs "$DIST_DIR/docs"

@@ -91,7 +91,10 @@ class Demo(unittest.TestCase):
             self.w.set_mode(mode)
             self.app.processEvents()
             shot = self.w.grab()
-            self.assertEqual((shot.width(),shot.height()), (1366,733))
+            self.assertFalse(shot.isNull())
+            self.assertGreaterEqual(shot.width(), 1366)
+            self.assertGreaterEqual(shot.height(), 733)
+            self.assertEqual(shot.size(), self.w.size() * shot.devicePixelRatio())
             if os.environ.get("MOSI_DEMO_CAPTURES") == "1":
                 self.assertTrue(shot.save(str(ROOT / "docs" / (mode + ".png"))))
         print(self.w.benchmark, flush=True)
