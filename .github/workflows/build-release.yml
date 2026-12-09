@@ -1,0 +1,238 @@
+name: Build & Release MOSI 4.0
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_tag:
+        description: 'Version tag (e.g., v4.0.0-public-preview)'
+        required: true
+        type: string
+      create_release:
+        description: 'Create GitHub Release after successful builds'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: '3.12'
+  QT_QPA_PLATFORM: offscreen
+  QT_QPA_PLATFORMTHEME: basic
+
+jobs:
+  build-windows:
+    name: Windows x64 Portable
+    runs-on: windows-2022
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          architecture: x64
+          cache: 'pip'
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller==6.10.0
+
+      - name: Configure offscreen Qt
+        run: |
+          $env:QT_QPA_PLATFORM = 'offscreen'
+          $env:QT_QPA_PLATFORMTHEME = 'basic'
+
+      - name: Run unit tests
+        run: |
+          python -m unittest discover -s tests -v
+
+      - name: Build with PyInstaller
+        run: |
+          python -m PyInstaller --clean MOSI-DEMO.spec
+
+      - name: Smoke test executable
+        run: |
+          $p = Start-Process -FilePath ./dist/MOSI-DEMO.exe -ArgumentList '--smoke-test','--intro','0' -PassThru
+          if (!$p.WaitForExit(120000)) { throw 'Smoke test timed out after 120 seconds' }
+          if ($p.ExitCode -ne 0) { throw "Smoke test failed with exit code $($p.ExitCode)" }
+          Write-Host "Smoke test passed successfully"
+
+      - name: Create Windows distribution package
+        run: |
+          $distDir = "dist/MOSI-4.0-Windows-x64"
+          New-Item -ItemType Directory -Force -Path $distDir | Out-Null
+          Copy-Item -Path ./dist/MOSI-DEMO.exe -Destination $distDir/MOSI-DEMO.exe
+          Copy-Item -Path ./MOSI-DEMO.cmd -Destination $distDir/MOSI-DEMO.cmd
+          Copy-Item -Path ./MOSI-DEMO.ps1 -Destination $distDir/MOSI-DEMO.ps1
+          Copy-Item -Path ./README.md -Destination $distDir/README.md
+          Copy-Item -Path ./LEEME.md -Destination $distDir/LEEME.md
+          Copy-Item -Path ./COMANDOS.md -Destination $distDir/COMANDOS.md
+          Copy-Item -Path ./SECURITY.md -Destination $distDir/SECURITY.md
+          Copy-Item -Path ./PRIVACY.md -Destination $distDir/PRIVACY.md
+          Copy-Item -Path ./LICENSE -Destination $distDir/LICENSE
+          Copy-Item -Path ./THIRD_PARTY_NOTICES.md -Destination $distDir/THIRD_PARTY_NOTICES.md
+          Copy-Item -Path ./docs -Destination $distDir/docs -Recurse
+
+          Compress-Archive -Path "$distDir/*" -DestinationPath ./dist/MOSI-4.0-Windows-x64.zip -Force
+          $zip = Get-Item ./dist/MOSI-4.0-Windows-x64.zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  MOSI-4.0-Windows-x64.zip" | Set-Content ./dist/SHA256SUMS.txt -Encoding ascii
+          Write-Host "Windows package created: MOSI-4.0-Windows-x64.zip"
+          Write-Host "SHA256: $hash"
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MOSI-4.0-Windows-x64
+          path: |
+            dist/MOSI-4.0-Windows-x64.zip
+            dist/SHA256SUMS.txt
+          retention-days: 30
+
+  build-linux:
+    name: Linux x86_64 Portable
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libqt6widgets6 libqt6gui6 libqt6core6 libqt6network6 \
+            libqt6dbus6 libqt6svg6 libgl1-mesa-glx \
+            libxcb-xinerama0 libxcb-cursor0 libxkbcommon-x11-0 \
+            libegl1 libopengl0 libxcb-icccm4 libxcb-image0 \
+            libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 \
+            libxcb-shape0 libxcb-sync1 libxcb-xfixes0 \
+            libxcb-xkb1 libxkbcommon0 libfontconfig1 \
+            libfreetype6 libharfbuzz0b libicu70 \
+            patchelf ca-certificates
+
+      - name: Setup Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          architecture: x64
+          cache: 'pip'
+          cache-dependency-path: requirements.txt
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller==6.10.0
+
+      - name: Configure offscreen Qt
+        run: |
+          export QT_QPA_PLATFORM=offscreen
+          export QT_QPA_PLATFORMTHEME=basic
+
+      - name: Run unit tests
+        run: |
+          python -m unittest discover -s tests -v
+
+      - name: Build with PyInstaller
+        run: |
+          python -m PyInstaller --clean MOSI-DEMO.spec
+
+      - name: Smoke test executable
+        run: |
+          export QT_QPA_PLATFORM=offscreen
+          timeout 120 ./dist/MOSI-DEMO --smoke-test --intro 0
+          echo "Smoke test passed successfully"
+
+      - name: Create Linux distribution package
+        run: |
+          DIST_DIR="dist/MOSI-4.0-Linux-x64"
+          mkdir -p "$DIST_DIR"
+          cp ./dist/MOSI-DEMO "$DIST_DIR/MOSI-DEMO"
+          cp ./run-linux.sh "$DIST_DIR/run-linux.sh"
+          chmod +x "$DIST_DIR/MOSI-DEMO" "$DIST_DIR/run-linux.sh"
+          cp ./README.md "$DIST_DIR/README.md"
+          cp ./LEEME.md "$DIST_DIR/LEEME.md"
+          cp ./COMANDOS.md "$DIST_DIR/COMANDOS.md"
+          cp ./SECURITY.md "$DIST_DIR/SECURITY.md"
+          cp ./PRIVACY.md "$DIST_DIR/PRIVACY.md"
+          cp ./LICENSE "$DIST_DIR/LICENSE"
+          cp ./THIRD_PARTY_NOTICES.md "$DIST_DIR/THIRD_PARTY_NOTICES.md"
+          cp -r ./docs "$DIST_DIR/docs"
+
+          cd dist
+          tar -czf MOSI-4.0-Linux-x64.tar.gz MOSI-4.0-Linux-x64
+          sha256sum MOSI-4.0-Linux-x64.tar.gz > SHA256SUMS.txt
+          echo "Linux package created: MOSI-4.0-Linux-x64.tar.gz"
+          cat SHA256SUMS.txt
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MOSI-4.0-Linux-x64
+          path: |
+            dist/MOSI-4.0-Linux-x64.tar.gz
+            dist/SHA256SUMS.txt
+          retention-days: 30
+
+  release:
+    name: Create GitHub Release
+    needs: [build-windows, build-linux]
+    if: ${{ github.event.inputs.create_release == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Download Windows artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: MOSI-4.0-Windows-x64
+          path: ./artifacts/windows
+
+      - name: Download Linux artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: MOSI-4.0-Linux-x64
+          path: ./artifacts/linux
+
+      - name: Consolidate and verify SHA256
+        run: |
+          mkdir -p dist
+          cp artifacts/windows/MOSI-4.0-Windows-x64.zip dist/
+          cp artifacts/linux/MOSI-4.0-Linux-x64.tar.gz dist/
+          cd dist
+          sha256sum MOSI-4.0-Windows-x64.zip MOSI-4.0-Linux-x64.tar.gz > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: ${{ github.event.inputs.version_tag }}
+          name: MOSI ASSIST ${{ github.event.inputs.version_tag }}
+          files: |
+            ./dist/MOSI-4.0-Windows-x64.zip
+            ./dist/MOSI-4.0-Linux-x64.tar.gz
+            ./dist/SHA256SUMS.txt
+          generate_release_notes: true
+          draft: true
+          prerelease: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

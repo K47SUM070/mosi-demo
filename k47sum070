@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+launcher=$(readlink -f -- "$0")
+root=$(dirname -- "$launcher")
+# Fuente validada: no preferir binarios obsoletos de una versión anterior.
+exec python3 -B "$root/run_demo_v2.py" "$@"

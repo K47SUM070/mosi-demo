@@ -1,0 +1,4 @@
+PyQt6>=6.4,<7
+psutil>=5.9,<8
+aiohttp>=3.9,<4
+cryptography>=41,<50

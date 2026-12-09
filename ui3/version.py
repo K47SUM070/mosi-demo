@@ -1,0 +1,18 @@
+"""Fuente única de identidad de la edición gráfica pública."""
+
+NAME = "MOSI ASSIST"
+VERSION = "4.0"
+RELEASE_NAME = "PUBLIC PREVIEW"
+EDITION = "UNIVERSAL INTELLIGENCE"
+AUTHOR = "K47SUM070"
+YEAR = 2026
+MOTTO = "Cooperation over competition."
+
+TITLE = f"{NAME} © {YEAR}"
+RELEASE = f"{EDITION} V{VERSION} {RELEASE_NAME}"
+CREDIT = f"Developed by {AUTHOR}."
+SHORT = f"{NAME} {VERSION} {RELEASE_NAME}"
+EDITION_LINE = f"MOSI {VERSION} {RELEASE_NAME}"
+EDITION_NEXUS_LINE = f"OPERATION: PUBLIC RELEASE"
+from mosi_app import APP
+EDITION_LABEL = APP.label

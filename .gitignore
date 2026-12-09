@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.egg-info/
+
+# Environment & Secrets
+.env
+.env.*
+*.pem
+*.key
+*.enc
+*.enc.meta
+vault.enc
+vault.meta
+*recovery*
+*backup*
+*.bak
+
+# Databases (local data)
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+
+# Build artifacts
+build/
+dist/
+*.spec
+build-output.tmp
+
+# Distribution
+*.zip
+*.tar.gz
+*.sha256
+SHA256SUMS.txt
+
+# IDE/Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Local config
+config/local.json
+
+# Personal/Private (never commit)
+mosi-private/
+.personal/
+!MOSI-DEMO.spec
