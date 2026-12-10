@@ -52,10 +52,28 @@ def guard(event, args):
         raise AssertionError(f"Acción externa bloqueada en pruebas: {event}")
     if event in ("open", "sqlite3.connect") and isinstance(args[0], (str, bytes)):
         path = Path(os.fsdecode(args[0])).resolve()
-        if path.is_relative_to(Path("/home/kali/mosi")):
+        if path.is_relative_to(Path("/home/kali/mosi").resolve()):
             raise AssertionError("Acceso al CORE privado bloqueado")
         if event == "sqlite3.connect" and not path.is_relative_to(HOME):
             raise AssertionError("SQLite fuera del HOME aislado")
 
 
 sys.addaudithook(guard)
+
+# Keep Qt settings inside the isolated test directory,
+# including Windows, where NativeFormat uses the registry.
+from PyQt6.QtCore import QSettings
+
+QSettings.setDefaultFormat(QSettings.Format.IniFormat)
+
+QSettings.setPath(
+    QSettings.Format.IniFormat,
+    QSettings.Scope.UserScope,
+    str(HOME / "config"),
+)
+
+QSettings.setPath(
+    QSettings.Format.IniFormat,
+    QSettings.Scope.SystemScope,
+    str(HOME / "system-config"),
+)
