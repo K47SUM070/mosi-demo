@@ -4,6 +4,8 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+import socket
+import threading
 
 HOME = Path(tempfile.mkdtemp(prefix="mosi-tests-")).resolve()
 os.environ.update(
@@ -19,8 +21,34 @@ os.environ.update(
 
 
 
+
+# Internal Windows asyncio socketpair.
+_socketpair_scope = threading.local()
+_original_socketpair = socket.socketpair
+
+def _isolated_socketpair(*args, **kwargs):
+    previous = getattr(_socketpair_scope, "active", False)
+    _socketpair_scope.active = True
+    try:
+        return _original_socketpair(*args, **kwargs)
+    finally:
+        _socketpair_scope.active = previous
+
+if os.name == "nt":
+    socket.socketpair = _isolated_socketpair
+
 def guard(event, args):
-    if event in ("socket.connect", "socket.getaddrinfo", "subprocess.Popen", "os.system"):
+    if event == "socket.connect":
+        address = args[1]
+        internal_pair = (
+            os.name == "nt"
+            and getattr(_socketpair_scope, "active", False)
+            and isinstance(address, tuple)
+            and address[0] in ("127.0.0.1", "::1")
+        )
+        if not internal_pair:
+            raise AssertionError("Conexion externa bloqueada en pruebas")
+    elif event in ("socket.getaddrinfo", "subprocess.Popen", "os.system"):
         raise AssertionError(f"Acción externa bloqueada en pruebas: {event}")
     if event in ("open", "sqlite3.connect") and isinstance(args[0], (str, bytes)):
         path = Path(os.fsdecode(args[0])).resolve()
