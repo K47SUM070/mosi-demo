@@ -355,7 +355,7 @@ class TestV32Window(unittest.TestCase):
     def setUp(self):
         from PyQt6.QtCore import QSettings
         from run_demo_v2 import SETTINGS_ORG, SETTINGS_APP
-        QSettings(SETTINGS_ORG, SETTINGS_APP).clear()
+        QSettings(QSettings.Format.IniFormat, QSettings.Scope.UserScope, SETTINGS_ORG, SETTINGS_APP).clear()
         self.w = Window("workspace", 0)
         self.w.show()
         self.app.processEvents()

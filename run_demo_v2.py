@@ -74,7 +74,7 @@ class Window(QWidget):
         self._closing = False
 
         # Configuración persistente
-        self.settings = QSettings(SETTINGS_ORG, SETTINGS_APP)
+        self.settings = QSettings(QSettings.Format.IniFormat, QSettings.Scope.UserScope, SETTINGS_ORG, SETTINGS_APP)
         self._restore_geometry()
 
         # Layout principal con splitters
@@ -930,7 +930,7 @@ def main():
     app.setDesktopFileName("k47sum070-public")
     app.setApplicationName(APP.data_slug)
     app.setApplicationVersion(VERSION)
-    settings = QSettings(SETTINGS_ORG, SETTINGS_APP)
+    settings = QSettings(QSettings.Format.IniFormat, QSettings.Scope.UserScope, SETTINGS_ORG, SETTINGS_APP)
     intro = args.intro if args.intro is not None else clamp_intro(settings.value("intro_duration", 7))
     apply_theme(app)
     started = perf_counter()

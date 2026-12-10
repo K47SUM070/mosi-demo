@@ -394,7 +394,7 @@ class UI33(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def setUp(self):
-        QSettings(SETTINGS_ORG, SETTINGS_APP).clear()
+        QSettings(QSettings.Format.IniFormat, QSettings.Scope.UserScope, SETTINGS_ORG, SETTINGS_APP).clear()
         from mosi_security.guardian import guardian
         guardian.clear_session_allowances()
         self.w = Window("workspace", 0)

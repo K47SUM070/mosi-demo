@@ -13,7 +13,7 @@ class Selector34(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def setUp(self):
-        QSettings(SETTINGS_ORG, SETTINGS_APP).clear()
+        QSettings(QSettings.Format.IniFormat, QSettings.Scope.UserScope, SETTINGS_ORG, SETTINGS_APP).clear()
         db.set_setting("provider_configs", "[]")
         self.w = Window("workspace", 0)
         self.w.show()

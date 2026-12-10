@@ -33,7 +33,7 @@ class GeometryAndInteraction(unittest.TestCase):
         apply_theme(cls.app)
 
     def setUp(self):
-        QSettings(SETTINGS_ORG, SETTINGS_APP).clear()
+        QSettings(QSettings.Format.IniFormat, QSettings.Scope.UserScope, SETTINGS_ORG, SETTINGS_APP).clear()
         self.w = Window("workspace", 0)
         self.w.show()
         QTest.qWait(30)
@@ -323,7 +323,7 @@ class ContractsAndIsolation(unittest.TestCase):
 
     def test_database_and_qsettings_real_isolation(self):
         self.assertTrue(DB_PATH.resolve().is_relative_to(isolation.HOME))
-        settings = QSettings(SETTINGS_ORG, SETTINGS_APP)
+        settings = QSettings(QSettings.Format.IniFormat, QSettings.Scope.UserScope, SETTINGS_ORG, SETTINGS_APP)
         self.assertTrue(Path(settings.fileName()).resolve().is_relative_to(isolation.HOME))
         self.assertFalse(public_file("/tmp/opencode/public.md").is_relative_to(Path("/home/kali/mosi")))
         with self.assertRaises(ValueError):
