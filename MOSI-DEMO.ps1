@@ -13,7 +13,9 @@ $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
 $exePath = Join-Path $scriptDir "k47sum070.exe"
 
 if (Test-Path $exePath) {
-    & $exePath @args
+    # A pipeline makes Windows PowerShell wait even for a GUI-subsystem EXE.
+    # Preserve native argument forwarding; do not join/requote user arguments.
+    & $exePath @args | Out-Null
     exit $LASTEXITCODE
 } else {
     Write-Error "k47sum070.exe not found. Please run from the extracted package directory."
