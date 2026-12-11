@@ -5,6 +5,18 @@
 
 ---
 
+## [4.0.1-red-genesis] - Unreleased
+
+- Matrix RED y movimiento/parpadeo de Mini Pau; se mantienen los PNG originales.
+- Mapa estilizado con micropuntos, costas y pulso simbólico Argentina.
+- PC INFO local, detección CPU/GPU Linux/Windows y N/D sin sensores.
+- Pausa térmica reversible y animación conservadora de 4 FPS sin temperatura.
+- Identidad pública, datos aislados y aviso de simulación offline conservados.
+- CI nativo Linux/Windows con permisos de lectura y actions fijadas a SHA.
+- Paquetes seleccionados explícitamente, inspección ELF/PE, hashes y prueba de
+  ejecutables/lanzadores después de extraer. Sin publicación automática.
+- Windows 4.0 anterior conservado si la nueva validación no pasa.
+
 ## [4.0.0-public-preview] - 2026-12-09
 
 ### 🎉 Nueva Edición: PUBLIC PREVIEW

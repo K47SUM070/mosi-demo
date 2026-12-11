@@ -1,5 +1,23 @@
-# MOSI ASSIST 4.0 PUBLIC PREVIEW
-**OPERATION: PUBLIC RELEASE** — K47SUM070 EDITION
+# MOSI ASSIST 4.0.1 PUBLIC RED GENESIS
+**OPERATION: RED GENESIS** — K47SUM070 EDITION
+
+## Estado de esta versión
+
+Los paquetes 4.0.1 solo se adjuntan después de superar la suite nativa y las
+pruebas del paquete extraído en Linux o Windows, según corresponda.
+Consultar las notas de cada release y los archivos `VALIDATION-*.json`.
+La versión anterior 4.0 se conserva; las instrucciones de descarga siguientes
+se refieren a esos paquetes anteriores hasta que exista el nuevo prerelease.
+
+Matrix RED, Mini Pau Live, costas y micropuntos del mapa con nodo simbólico
+Argentina. Recursos originales Mini Pau conservados.
+PC INFO es local: las capturas pueden mostrar hostname, IP y MAC; no compartirlas
+sin revisión. Datos ausentes: **N/D**, nunca valores inventados.
+Sin sensor térmico se usa animación conservadora de 4 FPS; a 72 °C se pausa.
+La validación automatizada no reemplaza pruebas manuales de escritorio ni de
+sensores físicos en cada PC. No se requiere Wine.
+
+**Offline = respuestas simuladas del catálogo local, no IA generativa.**
 
 [Español](LEEME.md) · [Comandos](COMANDOS.md) · [Seguridad](SECURITY.md) · [Privacidad](PRIVACY.md) · [Licencia](LICENSE)
 

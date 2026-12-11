@@ -1,0 +1,27 @@
+[
+  {
+    "path": "ui3/widgets/mini_pau.py",
+    "sha256": "549fd7018c5f661833bc904a9f5a8f52dd24e1bc7f44a9dc9659922c5fc73782",
+    "reason": "render/PC INFO/visual regression tests only"
+  },
+  {
+    "path": "ui3/widgets/map.py",
+    "sha256": "c56be07e679b24d69b9256fcc80a0e626f24f48fe88191f7a3771db003d58e8e",
+    "reason": "render/PC INFO/visual regression tests only"
+  },
+  {
+    "path": "ui3/widgets/inspector.py",
+    "sha256": "6368d877626191742bc431f8869493f419028df2429b11890445b7be1503428e",
+    "reason": "render/PC INFO/visual regression tests only"
+  },
+  {
+    "path": "ui3/widgets/topbar.py",
+    "sha256": "1eb4b59492cf544d2eb22431855340538361f53216ae1d055b964189967fd8b8",
+    "reason": "render/PC INFO/visual regression tests only"
+  },
+  {
+    "path": "tests/test_red_genesis_render.py",
+    "sha256": "ea9a8cb5eddca95bb7085f45677d5317aef4fa976e2830f7723044f2acf4e7dd",
+    "reason": "render/PC INFO/visual regression tests only"
+  }
+]

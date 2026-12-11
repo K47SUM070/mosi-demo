@@ -1,4 +1,4 @@
-from pathlib import Path
+from platforms.hardware import system_disk
 try:
     import psutil
 except ImportError:
@@ -14,7 +14,7 @@ def sample():
         "cpu_percent": lambda: psutil.cpu_percent(interval=None),
         "ram_percent": lambda: psutil.virtual_memory().percent,
         "swap_percent": lambda: psutil.swap_memory().percent,
-        "disk_percent": lambda: psutil.disk_usage(Path(__file__).anchor or ".").percent,
+        "disk_percent": lambda: psutil.disk_usage(system_disk()).percent,
     }
     result = {}
     for name, query in queries.items():

@@ -197,6 +197,7 @@ class Window(QWidget):
         self.main_splitter.splitterMoved.connect(self._save_layout)
         self.topbar.inspector_requested.connect(self._toggle_inspector)
         self.topbar.dashboard_requested.connect(self._toggle_dashboard)
+        self.topbar.pc_info_requested.connect(self._toggle_pc_info)
 
         # Proporciones iniciales: sidebar:centro:inspector = 180:800:300
         self.main_splitter.setSizes([180, 800, 300])
@@ -439,6 +440,11 @@ class Window(QWidget):
         self.bottom_widget.setVisible(not self.bottom_widget.isVisible())
         self._save_layout()
 
+    def _toggle_pc_info(self, show=None):
+        self.inspector.set_collapsed(False)
+        self.inspector._toggle_pc_info(show)
+        self._save_layout()
+
     def _select_mission(self, mission):
         self._active_mission = mission["id"]
         self.inspector.set_mission(mission)
@@ -463,9 +469,11 @@ class Window(QWidget):
                                 "OFFLINE · SIN RED" if offline else self.router.modality.value.upper(),
                                 thermal, temp_color)
         self.inspector.update_telemetry(values, self.cpu_history, self.temp_history, temp_color, thermal)
-        if temp is not None and temp >= 72:
-            self.pau.set_reduced(True)
-            self.map.set_reduced(True)
+        self.pau.set_conservative(temp is None)
+        self.map.set_conservative(temp is None)
+        reduced = temp is not None and temp >= 72
+        self.pau.set_reduced(reduced)
+        self.map.set_reduced(reduced)
 
     def set_mode(self, mode: str):
         if mode not in ("classic", "workspace", "command"):
@@ -521,6 +529,10 @@ class Window(QWidget):
             self.chat.setVisible(True)
         elif key in self._page_widgets:
             self.center_stack.setCurrentWidget(self._page_widgets[key])
+        elif key in ("hardware", "disco"):
+            self._toggle_pc_info(True)
+            self.center_stack.setCurrentWidget(self.chat_widget)
+            self.chat.setVisible(True)
         else:
             # Páginas informativas en el chat
             self.center_stack.setCurrentWidget(self.chat_widget)
@@ -650,7 +662,8 @@ class Window(QWidget):
         self.topbar.set_security("OFFLINE" if offline else "GUARDIAN", guardian=not offline)
         self.composer.set_modality(modality)
         self.composer.set_status("LOCAL" if offline else (p.provider_type.upper() if p else "SIN MOTOR"))
-        self.inspector.model_panel.set_detail(f"{modality} · {status}\n{model}")
+        visible_model = "CATÁLOGO SIMULADO · NO IA GENERATIVA" if model == "demo" else model
+        self.inspector.model_panel.set_detail(f"{modality} · {status}\n{visible_model}")
         state = self.ai.state.value
         usage = getattr(self, "_last_usage", None)
         self.ai_status.setText(f"{modality} · {status} · {state} · uso: {usage if usage is not None else 'N/D'}")
@@ -920,7 +933,10 @@ def main():
     parser.add_argument("--mode", choices=("classic", "workspace", "command"), default=None)
     parser.add_argument("--intro", type=float, default=None, metavar="SECONDS")
     parser.add_argument("--smoke-test", action="store_true", help="Close after rendering the requested mode")
+    parser.add_argument("--validation-report", type=Path, help="Write native smoke checks (requires --smoke-test)")
     args = parser.parse_args()
+    if args.validation_report and not args.smoke_test:
+        parser.error("--validation-report requiere --smoke-test")
     if args.intro is not None and not 0 <= args.intro <= 15:
         parser.error("--intro admite 0 a 15 segundos")
     if os.environ.get("QT_QPA_PLATFORM") == "offscreen":
@@ -954,7 +970,20 @@ def main():
         boot.set_stage_result(7, window.isVisible(), "Ventana visible")
         boot.complete()
         if args.smoke_test:
-            QTimer.singleShot(300, window.close)
+            def finish_smoke():
+                try:
+                    if args.validation_report:
+                        from ui3.bundle_validation import validate
+                        args.validation_report.write_text(
+                            json.dumps(validate(window), indent=2) + "\n", encoding="utf-8")
+                    window.close()
+                except Exception as error:
+                    if args.validation_report:
+                        args.validation_report.write_text(
+                            json.dumps({"ok": False, "error_type": type(error).__name__}) + "\n",
+                            encoding="utf-8")
+                    app.exit(1)
+            QTimer.singleShot(300, finish_smoke)
 
     boot.ready.connect(open_workspace)
     boot.set_telemetry(window.latest_metrics if hasattr(window, 'latest_metrics') else {})

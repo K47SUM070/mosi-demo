@@ -9,18 +9,12 @@
     .\MOSI-DEMO.ps1 --smoke-test --intro 0
 #>
 
-param(
-    [string[]]$Args = @()
-)
-
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
-$exePath = Join-Path $scriptDir "dist\k47sum070.exe"
-$fallbackPath = Join-Path $scriptDir "k47sum070.exe"
+$exePath = Join-Path $scriptDir "k47sum070.exe"
 
 if (Test-Path $exePath) {
-    & $exePath @Args
-} elseif (Test-Path $fallbackPath) {
-    & $fallbackPath @Args
+    & $exePath @args
+    exit $LASTEXITCODE
 } else {
     Write-Error "k47sum070.exe not found. Please run from the extracted package directory."
     exit 1

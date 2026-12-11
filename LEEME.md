@@ -1,5 +1,14 @@
-# MOSI ASSIST 4.0 PUBLIC PREVIEW
-**OPERACIÓN: PUBLICACIÓN PÚBLICA** — EDICIÓN K47SUM070
+# MOSI ASSIST 4.0.1 PUBLIC RED GENESIS
+**OPERACIÓN: RED GENESIS** — EDICIÓN K47SUM070
+
+Estado y límites de la nueva entrega: [README](README.md#estado-de-esta-versión).
+Los nombres 4.0 siguientes corresponden a la entrega anterior conservada.
+Los paquetes 4.0.1 se identifican con `4.0.1-red-genesis` y solo se adjuntan
+si pasan las pruebas nativas de su sistema.
+
+Offline utiliza respuestas simuladas, no un modelo generativo.
+PC INFO no transmite datos: revisar hostname, IP y MAC antes de compartir capturas.
+Sin sensores se informa N/D y se reduce la animación a 4 FPS.
 
 [English](README.md) · [Comandos](COMANDOS.md) · [Seguridad](SECURITY.md) · [Privacidad](PRIVACY.md) · [Licencia](LICENSE)
 

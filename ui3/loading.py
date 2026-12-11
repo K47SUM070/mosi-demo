@@ -618,6 +618,7 @@ class LoadingScreen(QWidget):
         self.telemetry.set_snapshot(snapshot)
         # Protección térmica: si el sensor ya está alto, no animar la mascota.
         temperature = snapshot.get("temperature")
+        self.pau.set_conservative(temperature is None)
         high = snapshot.get("temp_high", 72.0)
         if temperature is not None and float(temperature) >= float(high):
             self.set_reduced(True)

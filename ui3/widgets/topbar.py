@@ -384,6 +384,7 @@ class TopBar(QWidget):
     model_changed = pyqtSignal(str)
     inspector_requested = pyqtSignal()
     dashboard_requested = pyqtSignal()
+    pc_info_requested = pyqtSignal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -429,6 +430,10 @@ class TopBar(QWidget):
         self.inspector_btn.setToolTip("Mostrar/ocultar inspector · Ctrl+I")
         self.inspector_btn.clicked.connect(self.inspector_requested.emit)
         layout.addWidget(self.inspector_btn)
+        self.pc_info_btn = QPushButton("PC INFO")
+        self.pc_info_btn.setToolTip("Ver información completa del equipo")
+        self.pc_info_btn.clicked.connect(self.pc_info_requested.emit)
+        layout.addWidget(self.pc_info_btn)
         self.dashboard_btn = QPushButton("PAU / MAPA")
         self.dashboard_btn.clicked.connect(self.dashboard_requested.emit)
         layout.addWidget(self.dashboard_btn)
