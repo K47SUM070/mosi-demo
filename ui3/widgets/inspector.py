@@ -341,6 +341,8 @@ class PCInfoPanel(TechPanel):
         # Crear labels para cada campo
         field_labels = {}
         for field in fields:
+            if field in ("partitions", "interfaces"):
+                continue  # Rebuilt rows must not leave references to deleted labels.
             row = QHBoxLayout()
             row.setContentsMargins(0, 0, 0, 0)
             row.setSpacing(6)
@@ -369,7 +371,8 @@ class PCInfoPanel(TechPanel):
             fields_container.setLayout(fields_layout)
             layout.addWidget(fields_container)
 
-        section.setProperty("field_labels", field_labels)
+        # Keep Python references, not QVariant QObject pointers with stale lifetimes.
+        section.field_labels = field_labels
         return section
 
     def _get_icon_char(self, icon: str) -> str:
@@ -550,7 +553,7 @@ class PCInfoPanel(TechPanel):
 
         # --- Actualizar UI ---
         # Sistema
-        sys_fields = self.sections["system"].property("field_labels")
+        sys_fields = self.sections["system"].field_labels
         if sys_fields:
             sys_fields["hostname"].setText(static.get("hostname", "N/D"))
             sys_fields["os"].setText(static.get("os", "N/D"))
@@ -559,46 +562,36 @@ class PCInfoPanel(TechPanel):
             sys_fields["uptime"].setText(uptime_str)
 
         # CPU
-        cpu_fields = self.sections["cpu"].property("field_labels")
+        cpu_fields = self.sections["cpu"].field_labels
         if cpu_fields:
             for k, v in cpu_data.items():
                 if k in cpu_fields:
                     cpu_fields[k].setText(v)
 
         # Memoria
-        mem_fields = self.sections["memory"].property("field_labels")
+        mem_fields = self.sections["memory"].field_labels
         if mem_fields:
             for k, v in mem_data.items():
                 if k in mem_fields:
                     mem_fields[k].setText(v)
 
         # GPU
-        gpu_fields = self.sections["gpu"].property("field_labels")
+        gpu_fields = self.sections["gpu"].field_labels
         if gpu_fields:
             gpu_fields["model"].setText(static.get("gpu_model", "N/D"))
             gpu_fields["vram"].setText(static.get("gpu_vram", "N/D"))
             gpu_fields["type"].setText(static.get("gpu_type", "N/D"))
 
-        # Almacenamiento - particiones
-        storage_section = self.sections["storage"]
-        storage_fields = storage_section.property("field_labels")
-        if storage_fields:
-            # Limpiar particiones anteriores (mantener solo el header)
-            layout = storage_section.layout()
-            if layout:
-                # Reconstruir lista de particiones
-                pass
-
         # Reconstruir sección de almacenamiento dinámicamente
         self._update_storage_section(disk_data)
 
         # Temperaturas
-        therm_fields = self.sections["thermal"].property("field_labels")
+        therm_fields = self.sections["thermal"].field_labels
         if therm_fields:
             therm_fields["sensors"].setText(thermal_data.get("sensors", "N/D"))
 
         # Batería
-        bat_fields = self.sections["battery"].property("field_labels")
+        bat_fields = self.sections["battery"].field_labels
         if bat_fields:
             bat_fields["status"].setText(bat_data.get("status", "N/D"))
 
@@ -606,7 +599,7 @@ class PCInfoPanel(TechPanel):
         self._update_network_section(net_data)
 
         # Uptime
-        uptime_fields = self.sections["uptime"].property("field_labels")
+        uptime_fields = self.sections["uptime"].field_labels
         if uptime_fields:
             uptime_fields["uptime"].setText(uptime_str)
 

@@ -74,3 +74,11 @@ class PCInfoRendering(unittest.TestCase):
         self.assertEqual(bars[0].value(), 500)
         texts = [label.text() for label in panel.sections["network"].findChildren(QLabel)]
         self.assertEqual(texts.count("TEST-ADDR"), 1)
+        self.assertEqual(panel.sections["storage"].field_labels, {})
+        self.assertEqual(panel.sections["network"].field_labels, {})
+        # A full refresh AFTER deferred deletion used to dereference a stale
+        # QLabel stored in a QVariant, crashing native Qt/Python 3.12.
+        with patch.object(inspector, "psutil", None):
+            for _ in range(3):
+                panel.refresh()
+                QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
