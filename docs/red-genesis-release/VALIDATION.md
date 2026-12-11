@@ -16,6 +16,10 @@
   persistencia entre reinicios, compatibilidad con todo Windows/Linux ni firma
   Authenticode. Linux requiere glibc 2.35 o posterior.
 - Si Windows falla, no adjuntar un binario nuevo ni cambiar el último funcional.
+- Dependencias de entrega en `requirements-release.txt`: Qt 6.11.2/PyQt 6.11.0.
+  La primera ejecución con Qt 6.12.1 se interrumpió en navegación en ambos
+  sistemas, sin compilar ni producir artifacts. No se asegura compatibilidad
+  con esa combinación ni se omite la prueba que la detectó.
 
 ## Reversión
 

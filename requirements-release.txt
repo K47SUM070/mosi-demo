@@ -1,0 +1,8 @@
+# Controlled Qt runtime matching the successful local acceptance suite.
+# Qt 6.12.1 crashed in navigation in both native runners (run 48843055026).
+# This documents the observed compatibility limit, not a proven Qt root cause.
+-r requirements.txt
+PyQt6==6.11.0
+PyQt6-Qt6==6.11.2
+PyQt6-sip==13.12.0
+pyinstaller==6.19.0
